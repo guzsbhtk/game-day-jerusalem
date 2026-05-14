@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>טריוויה יום ירושלים</title>
+  <style>
+    :root {
+      --primary: #1a237e;
+      --accent: #ffd700;
+      --text-light: #ffffff;
+      --bg-overlay: rgba(0, 0, 0, 0.62);
+      --success: #4caf50;
+      --danger: #f44336;
+      --panel: rgba(255, 255, 255, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background:
+        linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)),
+        url('987181.webp') center center / cover no-repeat fixed;
+      background-color: #050717;
+      overflow: hidden;
+    }
+
+    #bg-image {
+      position: fixed;
+      inset: 0;
+      background-image: url('987181.webp');
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+      z-index: -2;
+    }
+
+    #bg-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .active { display: flex !important; }
+
+    h1 {
+      font-size: clamp(2.8rem, 9vw, 6rem);
+      margin: 0 0 42px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.85);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 18px 54px;
+      font-size: 1.45rem;
+      cursor: pointer;
+      border-radius: 999px;
+      font-weight: 900;
+      transition: 0.2s;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.42);
+    }
+
+    .btn:hover:not(:disabled) { background: #ffea00; transform: scale(1.04); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    #help-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #000;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: 0.2s;
+    }
+
+    #help-btn:hover { transform: scale(1.06); }
+
+    .instructions-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .instructions-modal.show { display: flex; }
+
+    .instructions-box {
+      position: relative;
+      width: min(680px, 96%);
+      background: rgba(24, 30, 68, 0.97);
+      color: white;
+      border-radius: 24px;
+      padding: 30px 28px;
+      border: 1px solid rgba(255,255,255,0.22);
+      text-align: right;
+      line-height: 1.8;
+      box-shadow: 0 16px 45px rgba(0,0,0,0.45);
+    }
+
+    .instructions-box h2 {
+      margin: 0 0 16px;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    .instructions-box ul {
+      padding-right: 22px;
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      border: none;
+      background: transparent;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    #welcome-screen {
+      flex-direction: column;
+      background: rgba(0,0,0,0.35);
+    }
+
+    #welcome-screen .start-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game-screen {
+      align-items: stretch;
+      justify-content: center;
+      gap: 18px;
+      background: rgba(0,0,0,0.58);
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(230px, 290px) minmax(320px, 860px);
+      gap: 22px;
+      width: min(1200px, 100%);
+      margin: auto;
+      align-items: center;
+    }
+
+    .side-panel, .question-container {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 25px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    .side-panel {
+      padding: 20px;
+      text-align: right;
+    }
+
+    .level-title {
+      margin: 0 0 14px;
+      font-size: 1.22rem;
+      color: var(--accent);
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+    .stat-value { color: var(--accent); font-size: 1.22rem; }
+
+    .hint-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .hint-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      background: rgba(255,255,255,0.94);
+      color: var(--primary);
+      transition: 0.2s;
+    }
+
+    .hint-btn:hover:not(:disabled) { transform: translateY(-2px); background: #fff; }
+    .hint-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .question-container {
+      width: 100%;
+      padding: 30px;
+    }
+
+    .question-text {
+      font-size: clamp(1.35rem, 3vw, 1.95rem);
+      margin-bottom: 28px;
+      line-height: 1.45;
+      font-weight: 900;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary);
+      border: none;
+      padding: 18px;
+      font-size: 1.08rem;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 800;
+      min-height: 70px;
+    }
+
+    .option-btn:hover:not(:disabled) { background: #fff; transform: translateY(-2px); }
+    .option-btn:disabled { cursor: not-allowed; opacity: 0.75; }
+    .option-btn.hidden-option { visibility: hidden; pointer-events: none; }
+    .correct { background: var(--success) !important; color: white !important; opacity: 1 !important; }
+    .wrong { background: var(--danger) !important; color: white !important; opacity: 1 !important; }
+
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.2);
+      margin-top: 30px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    .message {
+      min-height: 28px;
+      margin-top: 18px;
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    #result-screen {
+      background: rgba(0,0,0,0.6);
+    }
+
+    .subtitle {
+      font-size: 1.55rem;
+      margin: 0 0 22px;
+      line-height: 1.6;
+      font-weight: 800;
+    }
+
+    @media (max-width: 820px) {
+      body, html { overflow: auto; }
+      .screen { min-height: 100svh; }
+      #game-screen { align-items: flex-start; }
+      .game-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .side-panel { order: 1; }
+      .question-container { order: 2; padding: 22px; }
+      .options { grid-template-columns: 1fr; }
+      .hint-buttons { grid-template-columns: 1fr 1fr; }
+      h1 { margin-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-image"></div>
+
+  <button id="help-btn" onclick="toggleInstructions()" aria-label="הוראות">i</button>
+
+  <div id="instructions-modal" class="instructions-modal">
+    <div class="instructions-box">
+      <button class="close-btn" onclick="toggleInstructions(false)" aria-label="סגירה">×</button>
+      <h2>הוראות המשחק</h2>
+      <ul>
+        <li>במשחק יש 10 רמות קושי, ובכל רמה 10 שאלות.</li>
+        <li>לכל שאלה יש 20 שניות.</li>
+        <li>בכל שלב מותר להיפסל פעם אחת בלבד.</li>
+        <li>בכל שלב מקבלים רמז אחד מסוג 50/50 ורמז אחד מסוג גילוי תשובה.</li>
+        <li>רמזים שלא נוצלו נצברים לשלבים הבאים.</li>
+        <li>שימוש בגילוי תשובה מעביר לשאלה הבאה ללא ניקוד.</li>
+        <li>על תשובה נכונה מקבלים נקודות לפי הזמן שנותר.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="welcome-screen" class="screen active">
+    <div class="start-card">
+      <h1>טריוויה יום ירושלים</h1>
+      <button class="btn" onclick="startGame()">התחל משחק</button>
+    </div>
+  </div>
+
+  <div id="game-screen" class="screen">
+    <div class="game-layout">
+      <aside class="side-panel" aria-label="נתוני המשחק">
+        <h2 id="level-name" class="level-title">רמה 1</h2>
+        <div class="stat-row"><span>שלב</span><span class="stat-value"><span id="lvl-display">1</span>/10</span></div>
+        <div class="stat-row"><span>שאלה</span><span class="stat-value"><span id="q-display">1</span>/10</span></div>
+        <div class="stat-row"><span>נקודות נוכחיות</span><span class="stat-value" id="side-score-display">0</span></div>
+        <div class="stat-row"><span>פסילות זמינות בשלב</span><span class="stat-value" id="lives-display">1</span></div>
+        <div class="stat-row"><span>רמזי 50/50</span><span class="stat-value" id="fifty-display">0</span></div>
+        <div class="stat-row"><span>גילויי תשובה</span><span class="stat-value" id="reveal-display">0</span></div>
+        <div class="hint-buttons">
+          <button id="fifty-btn" class="hint-btn" onclick="useFiftyFifty()">הפעל 50/50</button>
+          <button id="reveal-btn" class="hint-btn" onclick="useRevealAnswer()">גלה תשובה</button>
+        </div>
+      </aside>
+
+      <main class="question-container">
+        <div class="question-text" id="question-text">טוען...</div>
+        <div class="options" id="options-container"></div>
+        <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+        <div id="message" class="message"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="result-screen" class="screen">
+    <div>
+      <h1 id="result-title">המשחק הסתיים!</h1>
+      <p class="subtitle" id="result-message">כל הכבוד!</p>
+      <p style="font-size: 2.2rem; margin-bottom: 30px; font-weight: 900;">הניקוד הסופי: <span id="final-score">0</span></p>
+      <button class="btn" onclick="location.reload()">שחק שוב</button>
+    </div>
+  </div>
+
+  <script>
+    const levels = [
+      {
+        name: "רמה 1: פתיחה קלה וסמלי העיר",
+        questions: [
+          { q: "באיזה חודש עברי חל יום ירושלים?", a: ["אייר", "ניסן", "סיוון", "תמוז"], correct: 0 },
+          { q: "מהו סמל עיריית ירושלים?", a: ["אריה", "מנורה", "מגן דוד", "לוחות הברית"], correct: 0 },
+          { q: "מהו האירוע המרכזי של יום ירושלים שבו צועדים אלפי צעירים?", a: ["ריקוד הדגלים", "מצעד צבאי", "מרתון ירושלים", "עדלאידע"], correct: 0 },
+          { q: "איזו תפילה נוספת נהוג לומר ביום ירושלים בבתי כנסת רבים?", a: ["הלל", "סליחות", "תפילת הגשם", "תיקון חצות"], correct: 0 },
+          { q: "מהם הצבעים המזוהים עם סמל עיריית ירושלים?", a: ["כחול וזהב", "ירוק ולבן", "אדום ושחור", "תכלת ולבן"], correct: 0 },
+          { q: "איזה שוק מפורסם נמצא במרכז ירושלים?", a: ["מחנה יהודה", "שוק הכרמל", "שוק הפשפשים", "שוק רמלה"], correct: 0 },
+          { q: "מהו הגשר הבולט בכניסה לירושלים?", a: ["גשר המיתרים", "גשר הראל", "גשר עוזי נרקיס", "גשר השלום"], correct: 0 },
+          { q: "איפה מוצגות מגילות מדבר יהודה?", a: ["היכל הספר", "מוזיאון רוקפלר", "מגדל דוד", "הכותל"], correct: 0 },
+          { q: "אחד משמותיה הידועים של ירושלים במקורות הוא:", a: ["ציון", "שלם", "עיר הקודש", "כל התשובות נכונות"], correct: 3 },
+          { q: "כמה ימים נמשכה מלחמת ששת הימים, שבמהלכה אוחדה ירושלים?", a: ["6 ימים", "7 ימים", "3 ימים", "10 ימים"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 2: אתרים וגיאוגרפיה",
+        questions: [
+          { q: "באיזה הר נמצא מוזיאון יד ושם?", a: ["הר הזיכרון", "הר הרצל", "הר הצופים", "הר המנוחות"], correct: 0 },
+          { q: "איזה נחל זורם ממזרח לחומות העיר העתיקה?", a: ["נחל קדרון", "נחל שורק", "נחל רפאים", "נחל צופים"], correct: 0 },
+          { q: "היכן נמצאת אבן השתייה לפי המסורת?", a: ["בהר הבית", "בכותל המערבי", "בעיר דוד", "בכנסיית הקבר"], correct: 0 },
+          { q: "באיזו שכונה נמצא משכן נשיא מדינת ישראל?", a: ["טלביה", "רחביה", "קטמון", "המושבה הגרמנית"], correct: 0 },
+          { q: "איזו בריכה היסטורית נמצאת ליד עיר דוד?", a: ["בריכת השילוח", "בריכת חזקיהו", "בריכת הסולטן", "בריכת ממילא"], correct: 0 },
+          { q: "איזו מצודה נמצאת סמוך לשער יפו?", a: ["מגדל דוד", "מבצר אנטוניה", "מצודת ציון", "מצודת הצלבנים"], correct: 0 },
+          { q: "איזה הר משמש כבית הקברות היהודי העתיק והמרכזי ביותר בירושלים?", a: ["הר הזיתים", "הר המנוחות", "הר הצופים", "הר הרצל"], correct: 0 },
+          { q: "היכן נמצא 'הכותל הקטן'?", a: ["ברובע המוסלמי", "ליד שער האשפות", "ברובע היהודי", "ליד שער יפו"], correct: 0 },
+          { q: "מה שם הגן הבוטני הידוע בירושלים?", a: ["הגן הבוטני האוניברסיטאי", "גן הוורדים", "גן סאקר", "גן העצמאות"], correct: 0 },
+          { q: "מהו הגובה הממוצע של ירושלים מעל פני הים?", a: ["כ-750 מטר", "כ-100 מטר", "כ-1500 מטר", "גובה פני הים"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 3: שירים, תרבות ואישים",
+        questions: [
+          { q: "איזה שיר כתבה נעמי שמר לפני מלחמת ששת הימים?", a: ["ירושלים של זהב", "גבעת התחמושת", "שבחי ירושלים", "מעל פסגת הר הצופים"], correct: 0 },
+          { q: "מי כתבה את המילים לשיר 'ירושלים של זהב'?", a: ["נעמי שמר", "לאה גולדברג", "רחל המשוררת", "נתן אלתרמן"], correct: 0 },
+          { q: "מי כיהן כראש עיריית ירושלים במשך 28 שנים?", a: ["טדי קולק", "אהוד אולמרט", "ניר ברקת", "מרדכי איש שלום"], correct: 0 },
+          { q: "מי ייסד את האקדמיה לאמנות 'בצלאל'?", a: ["בוריס שץ", "מרדכי ארדון", "ראובן רובין", "נחום גוטמן"], correct: 0 },
+          { q: "איזה מוסד אקדמי נחנך על הר הצופים בשנת 1925?", a: ["האוניברסיטה העברית", "הטכניון", "מכון ויצמן", "אוניברסיטת תל אביב"], correct: 0 },
+          { q: "מי ייסד את ישיבת 'מרכז הרב' בירושלים?", a: ["הרב אברהם יצחק הכהן קוק", "הרב צבי יהודה קוק", "הרב שלמה גורן", "הרב מרדכי אליהו"], correct: 0 },
+          { q: "איזה מנהיג ציוני קבור בהר הרצל ועל שמו נקרא ההר?", a: ["בנימין זאב הרצל", "זאב ז'בוטינסקי", "דוד בן-גוריון", "לוי אשכול"], correct: 0 },
+          { q: "איזה נשיא מדינה קבור בחלקת גדולי האומה בהר הרצל?", a: ["יצחק נבון", "חיים ויצמן", "אפרים קציר", "זלמן שזר"], correct: 0 },
+          { q: "מי זכה בחידון התנ\"ך העולמי הראשון בירושלים?", a: ["עמוס חכם", "יהודה עמיחי", "דוד בן-גוריון", "הרב עובדיה יוסף"], correct: 0 },
+          { q: "איזה סופר ישראלי יליד ירושלים כתב את הספר 'סיפור על אהבה וחושך'?", a: ["עמוס עוז", "א\"ב יהושע", "יהודה עמיחי", "מאיר שלו"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 4: מלחמת ששת הימים - בסיס",
+        questions: [
+          { q: "מי אמר את המשפט 'הר הבית בידינו'?", a: ["מוטה גור", "משה דיין", "יצחק רבין", "עוזי נרקיס"], correct: 0 },
+          { q: "באיזה תאריך עברי שוחררה ירושלים במלחמת ששת הימים?", a: ["כ\"ח באייר", "ה' באייר", "כ\"ה בכסלו", "ו' בסיוון"], correct: 0 },
+          { q: "מי היה הרב הצבאי הראשי שתקע בשופר ליד הכותל לאחר השחרור?", a: ["הרב שלמה גורן", "הרב קוק", "הרב עובדיה יוסף", "הרב מרדכי אליהו"], correct: 0 },
+          { q: "מי היה שר הביטחון במלחמת ששת הימים?", a: ["משה דיין", "לוי אשכול", "דוד בן-גוריון", "שמעון פרס"], correct: 0 },
+          { q: "מהו שמה של הגבעה שהייתה מוקד קרב קשה מול הלגיון הירדני?", a: ["גבעת התחמושת", "גבעת הרדאר", "הקסטל", "גבעת רם"], correct: 0 },
+          { q: "איזו חטיבה נכנסה לעיר העתיקה דרך שער האריות?", a: ["חטיבה 55", "חטיבת גולני", "חטיבת הראל", "חטיבת הנח\"ל"], correct: 0 },
+          { q: "מי היה הרמטכ\"ל בזמן איחוד ירושלים?", a: ["יצחק רבין", "חיים בר-לב", "דוד אלעזר", "עזר ויצמן"], correct: 0 },
+          { q: "איזו מדינה שלטה במזרח ירושלים לפני 1967?", a: ["ירדן", "מצרים", "בריטניה", "סוריה"], correct: 0 },
+          { q: "באיזה שער נכנסו הצנחנים לעיר העתיקה ב-1967?", a: ["שער האריות", "שער יפו", "שער שכם", "שער האשפות"], correct: 0 },
+          { q: "מי היה אלוף פיקוד המרכז במלחמת ששת הימים?", a: ["עוזי נרקיס", "חיים בר-לב", "ישראל טל", "דוד אלעזר"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 5: מלחמת השחרור",
+        questions: [
+          { q: "איזו דרך נפרצה לירושלים הנצורה ב-1948?", a: ["דרך בורמה", "כביש 1", "דרך הגבורה", "מעלה החמישה"], correct: 0 },
+          { q: "באיזה מבצע שוחרר הקסטל באפריל 1948?", a: ["מבצע נחשון", "מבצע דני", "מבצע קדש", "מבצע חורב"], correct: 0 },
+          { q: "איזו שיירה הותקפה בדרכה להר הצופים ב-1948?", a: ["שיירת הדסה", "שיירת הל\"ה", "שיירת חולדה", "שיירת נבי דניאל"], correct: 0 },
+          { q: "מי נחשב ל'אבי' מרגמת הדוידקה?", a: ["דוד ליבוביץ", "דוד בן-גוריון", "דוד שאלתיאל", "דוד אלעזר"], correct: 0 },
+          { q: "באיזה מנזר התחולל קרב קשה בדרום ירושלים ב-1948?", a: ["מנזר סן סימון", "מנזר המצלבה", "מנזר דורמיציון", "מנזר אבו טור"], correct: 0 },
+          { q: "איזה רובע נפל לידי הלגיון הירדני ב-28 במאי 1948?", a: ["הרובע היהודי", "הרובע המוסלמי", "הרובע הנוצרי", "הרובע הארמני"], correct: 0 },
+          { q: "מה היה שמו של בית החולים המאולתר שפעל ברובע היהודי הנצור?", a: ["משגב לדך", "הדסה", "שערי צדק", "ביקור חולים"], correct: 0 },
+          { q: "מי פיקד על חטיבת הראל בקרבות ירושלים ב-1948?", a: ["יצחק רבין", "יגאל אלון", "משה דיין", "אריאל שרון"], correct: 0 },
+          { q: "מי היה המושל הצבאי של ירושלים במלחמת העצמאות?", a: ["דב יוסף", "דוד שאלתיאל", "מרדכי לבנון", "גד מכנס"], correct: 0 },
+          { q: "באיזו שכונה פעל מטה חטיבת עציוני?", a: ["תלפיות", "רחביה", "בית הכרם", "שנלר"], correct: 3 }
+        ]
+      },
+      {
+        name: "רמה 6: היסטוריה של ירושלים",
+        questions: [
+          { q: "מי כבש את ירושלים מהיבוסים והפך אותה לבירת ממלכתו?", a: ["דוד המלך", "שאול המלך", "שלמה המלך", "יהושע בן נון"], correct: 0 },
+          { q: "מי בנה את בית המקדש הראשון?", a: ["שלמה המלך", "דוד המלך", "חזקיהו", "יאשיהו"], correct: 0 },
+          { q: "איזה מלך יהודה חצב את נקבת השילוח?", a: ["חזקיהו", "עוזיהו", "יהושפט", "מנשה"], correct: 0 },
+          { q: "מי הנהיג את תחילת מרד החשמונאים נגד היוונים?", a: ["מתתיהו החשמונאי", "יהודה המכבי", "יונתן", "שמעון"], correct: 0 },
+          { q: "איזה מצביא רומי החריב את ירושלים בשנת 70 לספירה?", a: ["טיטוס", "אספסיאנוס", "נירון", "אדריאנוס"], correct: 0 },
+          { q: "איזה חכם חידש את היישוב היהודי בירושלים בשנת 1267?", a: ["הרמב\"ן", "הרמב\"ם", "רש\"י", "האר\"י"], correct: 0 },
+          { q: "מי בנה את חומות ירושלים הקיימות כיום?", a: ["סולימאן המפואר", "הורדוס", "דוד המלך", "הצלבנים"], correct: 0 },
+          { q: "מי נחשב לאדריכל/מהנדס הבולט שפעל בתקופת סולימאן המפואר?", a: ["סינאן", "הורדוס", "ביברס", "אדריאנוס"], correct: 0 },
+          { q: "מי הייתה מלכת ממלכת ירושלים בתקופה הצלבנית?", a: ["מליסנדה", "הלנה", "איזבל", "מרים"], correct: 0 },
+          { q: "כמה חומות עיקריות היו לירושלים בסוף ימי הבית השני?", a: ["3", "1", "2", "4"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 7: ציונות ומדינה",
+        questions: [
+          { q: "מי ייסד את שכונת משכנות שאננים?", a: ["משה מונטיפיורי", "בנימין זאב הרצל", "אליעזר בן-יהודה", "דוד ילין"], correct: 0 },
+          { q: "איזה נדבן יהודי הקים את שכונת ימין משה?", a: ["משה מונטיפיורי", "הברון רוטשילד", "מוריס דה הירש", "נתן שטראוס"], correct: 0 },
+          { q: "מאיזה מקור במקרא לקוח הביטוי 'אם אשכחך ירושלים'?", a: ["תהילים קל\"ז", "ישעיהו", "איכה", "דברי הימים"], correct: 0 },
+          { q: "כיצד תיאר הרצל את ירושלים בספרו 'אלטנוילנד'?", a: ["מרכז רוחני ומתקדם", "עיר עתיקה בלבד", "בירה חלופית", "אתר תיירות בלבד"], correct: 0 },
+          { q: "באיזו שנה הכריזה הכנסת על ירושלים כבירת ישראל?", a: ["1949", "1948", "1950", "1967"], correct: 0 },
+          { q: "איזה חוק יסוד נחקק בשנת 1980 בנושא ירושלים?", a: ["חוק יסוד: ירושלים בירת ישראל", "חוק השבות", "חוק המקרקעין", "חוק המקומות הקדושים"], correct: 0 },
+          { q: "איזה נשיא ארה\"ב הכיר בירושלים כבירת ישראל ב-2017, ובתקופתו נפתחה השגרירות בירושלים ב-2018?", a: ["דונלד טראמפ", "ברק אובמה", "ג'ורג' בוש", "רון רייגן"], correct: 0 },
+          { q: "באיזו שנה החלה לפעול הרכבת הקלה בירושלים?", a: ["2011", "2000", "1990", "2020"], correct: 0 },
+          { q: "כיצד הגיע הרצל לירושלים בביקורו בארץ ישראל?", a: ["ברכבת", "במטוס", "באונייה ישירות לעיר", "במסוק"], correct: 0 },
+          { q: "על שם מה נקראת שכונת קריית היובל בירושלים?", a: ["יובל ה-50 לקרן הקיימת לישראל", "שיירה מ-1948", "יובל המדינה", "יובל שחרור ירושלים"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 8: יום ירושלים, מסורת ומנהגים",
+        questions: [
+          { q: "מתי נערך בדרך כלל הטקס הממלכתי המרכזי בגבעת התחמושת?", a: ["בערב יום ירושלים", "בבוקר יום ירושלים", "בצהריים", "בליל שבת"], correct: 0 },
+          { q: "איזה פרח נפוץ במיוחד בהרי ירושלים ומזוהה עמם?", a: ["רקפת", "צבעוני", "דם המכבים", "שקדייה"], correct: 0 },
+          { q: "איזה פרק תהילים מזוהה במיוחד עם ירושלים ופותח במילים 'שמחתי באומרים לי'?", a: ["תהילים קכ\"ב", "תהילים קכ\"ו", "תהילים כ\"ג", "תהילים ק\"נ"], correct: 0 },
+          { q: "באיזה אתר בירושלים נערך הטקס הממלכתי לזכר יהודי אתיופיה שנספו בדרכם לישראל?", a: ["הר הרצל", "הכותל המערבי", "גבעת המטוס", "יד ושם"], correct: 0 },
+          { q: "מי ניסחו את התפילה לשלום המדינה?", a: ["הרבנים הראשיים הרצוג ועוזיאל", "דוד בן-גוריון", "נשיא המדינה", "כנסת ישראל"], correct: 0 },
+          { q: "כמה פעמים בערך נזכרת ירושלים בתנ\"ך?", a: ["יותר מ-600 פעמים", "10 פעמים", "כ-100 פעמים", "כ-300 פעמים"], correct: 0 },
+          { q: "באיזה שער, לפי המסורת היהודית, אמור המשיח להיכנס?", a: ["שער הרחמים", "שער יפו", "שער שכם", "שער האשפות"], correct: 0 },
+          { q: "באיזה שער בחומות העיר העתיקה נמצאת הכתובת 'לא כבשונו זרים'?", a: ["שער יפו", "שער שכם", "שער ציון", "שער האריות"], correct: 2 },
+          { q: "איזה רב כונה 'הנזיר מירושלים'?", a: ["הרב דוד כהן", "הרב אריה לוין", "הרב שלמה זלמן אוירבך", "הרב שך"], correct: 0 },
+          { q: "מי כונה 'רב האסירים' בזכות ביקוריו אצל אסירי המחתרות?", a: ["הרב אריה לוין", "הרב קוק", "הרב צבי יהודה קוק", "הרב עובדיה יוסף"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 9: קרבות ירושלים - מתקדם",
+        questions: [
+          { q: "מי היה מח\"ט הראל שכבש את נבי סמואל וצפון ירושלים ב-1967?", a: ["אורי בן-ארי", "מוטה גור", "עוזי נרקיס", "אריאל שרון"], correct: 0 },
+          { q: "איזה מבצע נועד להשתלט על אזורי המפתח שפינו הבריטים בירושלים במאי 1948?", a: ["מבצע קלשון", "מבצע נחשון", "מבצע ליאור", "מבצע שנונית"], correct: 0 },
+          { q: "איזו גבעה שלטה על הדרך להר הצופים והייתה יעד מרכזי בקרבות 1967?", a: ["גבעת התחמושת", "גבעת רם", "הקסטל", "גבעת המכפלה"], correct: 0 },
+          { q: "כמה לוחמים מחטיבה 55 נפלו בקרב על גבעת התחמושת?", a: ["36", "15", "50", "21"], correct: 0 },
+          { q: "איזה אתר היה מובלעת ישראלית בין 1948 ל-1967?", a: ["הר הצופים", "הר הזיתים", "הר המנוחות", "הר הרצל"], correct: 0 },
+          { q: "מי היה ראש ממשלת ישראל בזמן איחוד ירושלים?", a: ["לוי אשכול", "משה דיין", "מנחם בגין", "דוד בן-גוריון"], correct: 0 },
+          { q: "איזה מוזיאון נכבש בדרכם של הצנחנים לעיר העתיקה?", a: ["מוזיאון רוקפלר", "מוזיאון ישראל", "מגדל דוד", "יד ושם"], correct: 0 },
+          { q: "מה היה כינויו של טנק השרמן שהגיע ראשון לאזור הכותל, לפי המסורת הלוחמת?", a: ["הטנק של אהוד", "הטנק של מוטה", "הטנק של פולק", "הטנק של עוזי"], correct: 2 },
+          { q: "איזו חטיבה מזוהה עם אנדרטת הצנחנים בגבעת התחמושת?", a: ["חטיבה 55", "חטיבת גולני", "חטיבת הראל", "חטיבת הנח\"ל"], correct: 0 },
+          { q: "כיצד נקרא השטח שבין קווי הפסקת האש בירושלים בין 1948 ל-1967?", a: ["שטח ההפקר", "הקו הירוק", "המובלעת", "שטח המריבה"], correct: 0 }
+        ]
+      },
+      {
+        name: "רמה 10: מומחים בלבד",
+        questions: [
+          { q: "מי היה ראש הממשלה בזמן מלחמת ששת הימים ואיחוד ירושלים?", a: ["לוי אשכול", "דוד בן-גוריון", "גולדה מאיר", "מנחם בגין"], correct: 0 },
+          { q: "מה היה שם מפעל המים המאולתר שסיפק מים לירושלים הנצורה ב-1948?", a: ["מפעל השילוח", "קו השלושה", "דרך בורמה", "מבצע יקוסי"], correct: 0 },
+          { q: "איזה מבנה שלט על אזור שער יפו והיה יעד חשוב בקרבות 1948?", a: ["מלון נוטרדאם", "מלון המלך דוד", "בית החולים האיטלקי", "הקישלה"], correct: 0 },
+          { q: "איזה גשר פוצץ ב-1948 במסגרת הקרבות כדי לפגוע ביכולת התנועה של הכוחות הערביים?", a: ["גשר אלנבי", "גשר בנות יעקב", "גשר שייח' חוסיין", "גשר הראל"], correct: 0 },
+          { q: "מי היה הרב הראשון ששימש כרב הכותל לאחר שחרור ירושלים?", a: ["הרב מאיר יהודה גץ", "הרב שמואל רבינוביץ", "הרב שלמה גורן", "הרב מרדכי אליהו"], correct: 0 },
+          { q: "מי היה הלוחם שטיפס והניף דגל ישראל על הכותל לאחר שחרורו?", a: ["משה 'סטמפלה' פלס", "מוטה גור", "עזרא אורני", "אורי בן-ארי"], correct: 0 },
+          { q: "מי חיבר את המילים לשיר 'מעל פסגת הר הצופים'?", a: ["אביגדור המאירי", "נעמי שמר", "נתן אלתרמן", "יהורם טהרלב"], correct: 0 },
+          { q: "איזה יישוב קדום באזור ירושלים מזוהה עם סופו של מרד בר כוכבא?", a: ["ביתר", "בית חורון", "לטרון", "אמאוס"], correct: 0 },
+          { q: "מהי אבן השתייה במסורת היהודית?", a: ["אבן היסוד שעליה הושתת העולם", "אבן בחומת הכותל", "מצבת זיכרון עתיקה", "אבן בכניסה להר הרצל"], correct: 0 },
+          { q: "מי תכנן את משכן הכנסת בירושלים?", a: ["יוסף קלארווין", "משה ספדיה", "ריצ'רד מאייר", "רם כרמי"], correct: 0 }
+        ]
+      }
+    ];
+
+    let currentLevel = 0;
+    let questionInLevel = 0;
+    let totalScore = 0;
+    let timeLeft = 20;
+    let timerInterval;
+    let canAnswer = true;
+    let livesLeft = 1;
+    let fiftyHints = 0;
+    let revealHints = 0;
+    let fiftyUsedThisQuestion = false;
+    let revealUsedThisQuestion = false;
+
+    function toggleInstructions(force) {
+      const modal = document.getElementById('instructions-modal');
+      if (typeof force === 'boolean') {
+        modal.classList.toggle('show', force);
+      } else {
+        modal.classList.toggle('show');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleInstructions(false);
+    });
+
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('instructions-modal');
+      if (e.target === modal) toggleInstructions(false);
+    });
+
+    function startGame() {
+      document.getElementById('welcome-screen').classList.remove('active');
+      document.getElementById('game-screen').classList.add('active');
+      beginLevel();
+    }
+
+    function beginLevel() {
+      livesLeft = 1;
+      fiftyHints += 1;
+      revealHints += 1;
+      questionInLevel = 0;
+      loadQuestion();
+    }
+
+    function currentQuestion() {
+      return levels[currentLevel].questions[questionInLevel];
+    }
+
+    function loadQuestion() {
+      canAnswer = true;
+      fiftyUsedThisQuestion = false;
+      revealUsedThisQuestion = false;
+      clearMessage();
+
+      const qData = currentQuestion();
+      document.getElementById('level-name').innerText = levels[currentLevel].name;
+      document.getElementById('lvl-display').innerText = currentLevel + 1;
+      document.getElementById('q-display').innerText = questionInLevel + 1;
+      document.getElementById('question-text').innerText = qData.q;
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      let options = qData.a.map((text, index) => ({ text, isCorrect: index === qData.correct }));
+      options = shuffleArray(options);
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt.text;
+        btn.dataset.correct = opt.isCorrect ? 'true' : 'false';
+        btn.onclick = (e) => checkAnswer(opt.isCorrect, e.currentTarget, 'answer');
+        optionsContainer.appendChild(btn);
+      });
+
+      updateHud();
+      startTimer();
+    }
+
+    function shuffleArray(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function startTimer() {
+      timeLeft = 20;
+      updateTimerBar();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerBar();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          checkAnswer(false, null, 'timeout');
+        }
+      }, 1000);
+    }
+
+    function updateTimerBar() {
+      document.getElementById('timer-fill').style.width = (timeLeft / 20 * 100) + '%';
+    }
+
+    function updateHud() {
+      document.getElementById('side-score-display').innerText = totalScore;
+      document.getElementById('lives-display').innerText = livesLeft;
+      document.getElementById('fifty-display').innerText = fiftyHints;
+      document.getElementById('reveal-display').innerText = revealHints;
+      document.getElementById('fifty-btn').disabled = !canAnswer || fiftyHints <= 0 || fiftyUsedThisQuestion;
+      document.getElementById('reveal-btn').disabled = !canAnswer || revealHints <= 0 || revealUsedThisQuestion;
+    }
+
+    function clearMessage() {
+      document.getElementById('message').innerText = '';
+    }
+
+    function setMessage(text) {
+      document.getElementById('message').innerText = text;
+    }
+
+    function getOptionButtons() {
+      return Array.from(document.getElementsByClassName('option-btn'));
+    }
+
+    function useFiftyFifty() {
+      if (!canAnswer || fiftyHints <= 0 || fiftyUsedThisQuestion) return;
+      fiftyHints--;
+      fiftyUsedThisQuestion = true;
+
+      const wrongButtons = getOptionButtons().filter(btn => btn.dataset.correct !== 'true' && !btn.classList.contains('hidden-option'));
+      shuffleArray(wrongButtons).slice(0, 2).forEach(btn => {
+        btn.classList.add('hidden-option');
+        btn.disabled = true;
+      });
+
+      setMessage('הוסרו שתי תשובות שגויות.');
+      updateHud();
+    }
+
+    function useRevealAnswer() {
+      if (!canAnswer || revealHints <= 0 || revealUsedThisQuestion) return;
+      revealHints--;
+      revealUsedThisQuestion = true;
+      canAnswer = false;
+      clearInterval(timerInterval);
+
+      revealCorrectAnswer();
+      setMessage('התשובה הנכונה נחשפה. עוברים לשאלה הבאה ללא ניקוד.');
+      updateHud();
+
+      setTimeout(nextQuestionOrLevel, 1500);
+    }
+
+    function revealCorrectAnswer() {
+      getOptionButtons().forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.correct === 'true') btn.classList.add('correct');
+      });
+    }
+
+    function checkAnswer(isCorrect, btn, source) {
+      if (!canAnswer) return;
+      canAnswer = false;
+      clearInterval(timerInterval);
+
+      getOptionButtons().forEach(b => b.disabled = true);
+
+      if (isCorrect) {
+        const questionScore = Math.max(1, Math.ceil(timeLeft / 2));
+        totalScore += questionScore;
+        if (btn) btn.classList.add('correct');
+        setMessage(`נכון! קיבלת ${questionScore} נקודות.`);
+      } else {
+        if (btn) btn.classList.add('wrong');
+        revealCorrectAnswer();
+
+        if (livesLeft > 0) {
+          livesLeft--;
+          const reason = source === 'timeout' ? 'הזמן נגמר' : 'תשובה שגויה';
+          setMessage(`${reason}. נוצלה פסילה אחת, ממשיכים בשלב.`);
+          updateHud();
+          setTimeout(nextQuestionOrLevel, 1500);
+          return;
+        }
+
+        updateHud();
+        setTimeout(() => endGame('נפסלת פעמיים באותו שלב'), 1500);
+        return;
+      }
+
+      updateHud();
+      setTimeout(nextQuestionOrLevel, 1200);
+    }
+
+    function nextQuestionOrLevel() {
+      questionInLevel++;
+
+      if (questionInLevel >= 10) {
+        currentLevel++;
+        if (currentLevel >= levels.length) {
+          endGame('סיימת את כל 10 הרמות!');
+        } else {
+          beginLevel();
+        }
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function endGame(message) {
+      clearInterval(timerInterval);
+      document.getElementById('game-screen').classList.remove('active');
+      document.getElementById('result-screen').classList.add('active');
+      document.getElementById('final-score').innerText = totalScore;
+      document.getElementById('result-message').innerText = message || 'כל הכבוד!';
+      document.getElementById('result-title').innerText = message && message.includes('סיימת') ? 'ניצחת!' : 'המשחק הסתיים!';
+    }
+
+    window.onload = () => {
+      const img = new Image();
+      img.src = '987181.webp';
+      img.onload = () => console.log('תמונת הרקע נטענה בהצלחה.');
+      img.onerror = () => console.error('תמונת הרקע לא נמצאה. ודאי שהקובץ 987181.webp נמצא באותה תיקייה בדיוק כמו קובץ ה-HTML, וששם הקובץ זהה כולל אותיות גדולות/קטנות.');
+      console.log(`נטענו ${levels.reduce((sum, level) => sum + level.questions.length, 0)} שאלות.`);
+    };
+  </script>
+</body>
+</html>
